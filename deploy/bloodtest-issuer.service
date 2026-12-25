@@ -1,0 +1,25 @@
+[Unit]
+Description=Blood test repository - ticket issuer (back-end user, Unix socket only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=s3backend
+Group=issuer-clients
+RuntimeDirectory=bloodtest-issuer
+RuntimeDirectoryMode=0750
+UMask=0007
+WorkingDirectory=/opt/bloodtest/backend
+Environment=AWS_SHARED_CREDENTIALS_FILE=/etc/bloodtest/aws/credentials
+Environment=AWS_CONFIG_FILE=/etc/bloodtest/aws/config
+Environment=AWS_PROFILE=s3course
+# One worker, so the per-user rate limit (kept in memory) is shared by all requests.
+ExecStart=/usr/bin/gunicorn --workers 1 --threads 4 --umask 007 --bind unix:/run/bloodtest-issuer/issuer.sock issuer_service:app
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

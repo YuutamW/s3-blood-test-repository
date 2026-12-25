@@ -1,0 +1,20 @@
+[Unit]
+Description=Blood test repository - web application (no access to credentials)
+After=network-online.target bloodtest-issuer.service
+
+[Service]
+User=webapp
+Group=webapp
+SupplementaryGroups=issuer-clients
+WorkingDirectory=/opt/bloodtest/backend
+EnvironmentFile=/etc/bloodtest/webapp.env
+Environment=ISSUER_SOCKET=/run/bloodtest-issuer/issuer.sock
+ExecStart=/usr/bin/gunicorn --workers 2 --bind 127.0.0.1:8001 webapp:app
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+# Blood test repository - scheduled jobs, run as the back-end user (spec section 3.4/3.5).
+SHELL=/bin/sh
+PATH=/usr/bin:/bin
+AWS_SHARED_CREDENTIALS_FILE=/etc/bloodtest/aws/credentials
+AWS_CONFIG_FILE=/etc/bloodtest/aws/config
+AWS_PROFILE=s3course
+NOTIFIER_CONFIG=/etc/bloodtest/notifier.ini
+SCANNER_LOCK=/var/lib/bloodtest/scanner.lock
+
+# Scanner every minute; it takes a lock, so a second run exits at once. It also sends the alert digest.
+* * * * * s3backend cd /opt/bloodtest && python3 backend/scanner.py >> /var/log/bloodtest/scanner.log 2>&1
+# Daily status email.
+0 8 * * * s3backend cd /opt/bloodtest && python3 backend/notifier.py --status >> /var/log/bloodtest/notifier.log 2>&1
